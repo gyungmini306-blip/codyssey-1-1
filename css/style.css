@@ -66,6 +66,7 @@ button,
   background: var(--bg);
   color: var(--ink);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color .2s, transform .2s;
 }
@@ -221,6 +222,12 @@ p {
   border-color: var(--accent);
   text-decoration: none;
   font-weight: 700;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
 }
 
 .primary span {

@@ -27,17 +27,39 @@ function toggleTheme() {
   }
 }
 
-// 페이지를 열 때 이전에 저장한 테마를 복원합니다.
-try {
-  if (localStorage.getItem(themeKey) === "dark") {
-    theme = "dark";
+// [보너스] 시스템 다크 모드 감지
+// 운영체제(Windows·macOS·휴대폰)가 다크 모드이면 systemDark.matches가 true입니다.
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function getSavedTheme() {
+  try {
+    return localStorage.getItem(themeKey);
+  } catch {
+    // 저장된 값을 읽을 수 없으면 저장된 테마가 없는 것으로 봅니다.
+    return null;
   }
-} catch {
-  // 저장된 값을 읽을 수 없으면 기본값인 light로 시작합니다.
+}
+
+// 페이지를 열 때 테마를 정하는 순서
+// 1) 사용자가 버튼으로 고른 테마(localStorage)가 있으면 그것을 사용합니다.
+// 2) 없으면 운영체제의 다크 모드 설정을 따릅니다.
+const savedTheme = getSavedTheme();
+if (savedTheme === "dark" || savedTheme === "light") {
+  theme = savedTheme;
+} else {
+  theme = systemDark.matches ? "dark" : "light";
 }
 
 showTheme();
 themeButton.addEventListener("click", toggleTheme);
+
+// 직접 고른 테마가 없을 때만, 페이지를 연 채로 운영체제 설정을 바꿔도 따라갑니다.
+systemDark.addEventListener("change", event => {
+  if (getSavedTheme() === null) {
+    theme = event.matches ? "dark" : "light";
+    showTheme();
+  }
+});
 
 
 // 모바일 메뉴
@@ -61,8 +83,20 @@ menuButton.addEventListener("click", () => {
   updateMenuButton(isOpen);
 });
 
-document.querySelectorAll("nav a").forEach(link => {
-  link.addEventListener("click", closeMenu);
+// 부드러운 스크롤
+// 페이지 안의 앵커 링크(#about 등)를 누르면 기본 이동을 막고 해당 영역으로 부드럽게 이동합니다.
+document.querySelectorAll('a[href^="#"]:not(.skip)').forEach(link => {
+  link.addEventListener("click", event => {
+    const target = document.querySelector(link.getAttribute("href"));
+    if (!target) {
+      return;
+    }
+
+    event.preventDefault();
+    closeMenu();
+    target.scrollIntoView({ behavior: "smooth" });
+    history.pushState(null, "", link.getAttribute("href"));
+  });
 });
 
 tabletScreen.addEventListener("change", closeMenu);
@@ -92,7 +126,7 @@ showScrollControls();
 
 topButton.addEventListener("click", () => {
   document.querySelector(".brand").focus({ preventScroll: true });
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 
