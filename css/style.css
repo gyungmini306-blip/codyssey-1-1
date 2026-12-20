@@ -48,6 +48,7 @@ header {
   background: var(--bg);
 }
 
+/* JS가 60px 이상 스크롤 시 scrolled 클래스를 붙임 */
 header.scrolled {
   background: var(--card);
 }
@@ -66,6 +67,7 @@ nav {
   list-style: none;
 }
 
+/* 햄버거 클릭 시 JS가 active 클래스를 붙였다 뗌 */
 .menu.active {
   display: block;
   width: 100%; /* 열린 메뉴는 아랫줄에 표시 */
@@ -96,6 +98,7 @@ button:hover {
   gap: var(--gap);
 }
 
+/* 카드: 그림자(box-shadow) + hover 시 살짝 위로 */
 .card {
   padding: var(--gap);
   background: var(--card);
@@ -126,6 +129,7 @@ textarea {
   display: none;
 }
 
+/* JS가 show 클래스를 붙이면 보임 */
 .retry-btn.show,
 .top-btn.show {
   display: block;
@@ -143,6 +147,7 @@ textarea {
   transition: opacity 0.8s;
 }
 
+/* 화면에 20% 보이면 JS가 visible을 붙여 나타남 */
 .fade.visible {
   opacity: 1;
 }

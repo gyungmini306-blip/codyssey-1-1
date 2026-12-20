@@ -1,22 +1,23 @@
 // ===== 1. 다크 모드 =====
 // 이벤트(클릭) → 상태(theme) 변경 → 화면(data-theme) 변경
-const themeBtn = document.querySelector(".theme-btn");
+const themeBtn = document.querySelector(".theme-btn"); // 버튼 찾기
 
 // [보너스] 저장된 값이 없으면 운영체제의 다크 모드 설정을 따름
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 let theme = localStorage.getItem("theme") || (systemDark ? "dark" : "light");
 
+// 상태(theme)를 화면에 반영하는 함수
 const renderTheme = () => {
   document.documentElement.setAttribute("data-theme", theme);
 };
 
 themeBtn.addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark";
+  theme = theme === "dark" ? "light" : "dark"; // 상태 바꾸기
   localStorage.setItem("theme", theme); // 새로고침 후에도 유지
   renderTheme();
 });
 
-renderTheme();
+renderTheme(); // 처음 열 때 한 번 적용
 
 
 // ===== 2. 햄버거 메뉴 =====
@@ -24,7 +25,7 @@ const hamburger = document.querySelector(".hamburger");
 const menu = document.querySelector(".menu");
 
 hamburger.addEventListener("click", () => {
-  menu.classList.toggle("active");
+  menu.classList.toggle("active"); // 있으면 빼고, 없으면 붙임
 });
 
 // 메뉴 링크를 누르면 메뉴를 닫음
@@ -39,6 +40,7 @@ document.querySelectorAll(".menu a").forEach((link) => {
 const header = document.querySelector("header");
 const topBtn = document.querySelector(".top-btn");
 
+// 스크롤할 때마다 위치(scrollY)를 확인
 window.addEventListener("scroll", () => {
   if (window.scrollY >= 60) {
     header.classList.add("scrolled");
@@ -62,12 +64,12 @@ topBtn.addEventListener("click", () => {
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
+      entry.target.classList.add("visible"); // 보이면 나타나게
     }
   });
 }, { threshold: 0.2 });
 
-document.querySelectorAll(".fade").forEach((el) => observer.observe(el));
+document.querySelectorAll(".fade").forEach((el) => observer.observe(el)); // 관찰 시작
 
 
 // ===== 5. GitHub 프로젝트 =====
@@ -76,8 +78,9 @@ const statusText = document.querySelector(".status");
 const cards = document.querySelector(".cards");
 const retryBtn = document.querySelector(".retry-btn");
 
+// 상태(state)에 맞게 Projects 화면을 그리는 함수
 const renderProjects = (state, repos = []) => {
-  cards.innerHTML = "";
+  cards.innerHTML = ""; // 이전 카드 지우기
   retryBtn.classList.remove("show");
 
   if (state === "loading") {
@@ -97,10 +100,11 @@ const renderProjects = (state, repos = []) => {
           <p>${description || "설명 없음"}</p>
         </article>
       `)
-      .join("");
+      .join(""); // 배열을 하나의 문자열로 합침
   }
 };
 
+// async/await: 응답이 올 때까지 기다렸다가 다음 줄 실행
 const loadProjects = async () => {
   renderProjects("loading");
 
@@ -108,9 +112,9 @@ const loadProjects = async () => {
     const res = await fetch("https://api.github.com/users/gyungmini306-blip/repos");
     if (!res.ok) throw new Error(res.status); // 403(요청 제한) 등도 에러로 처리
 
-    const repos = await res.json();
+    const repos = await res.json(); // 응답을 배열로 변환
     renderProjects(repos.length === 0 ? "empty" : "success", repos);
-  } catch (error) {
+  } catch (error) { // 네트워크 오류, 403 등
     renderProjects("error");
   }
 };
@@ -125,6 +129,7 @@ const form = document.querySelector("form");
 const success = document.querySelector(".success");
 const fields = ["name", "email", "message"];
 
+// 한 칸을 검사하고, 통과하면 true를 돌려줌
 const validate = (id) => {
   const value = document.querySelector(`#${id}`).value.trim();
   let error = "";
@@ -147,12 +152,12 @@ fields.forEach((id) => {
 form.addEventListener("submit", (event) => {
   event.preventDefault(); // 새로고침(기본 동작) 막기
 
-  const results = fields.map(validate);
+  const results = fields.map(validate); // 세 칸 모두 검사
   if (results.includes(false)) {
     success.textContent = "";
     return;
   }
 
   success.textContent = "문의가 접수되었습니다!";
-  form.reset();
+  form.reset(); // 입력칸 비우기
 });
