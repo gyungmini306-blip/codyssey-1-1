@@ -27,7 +27,7 @@ screenshots/   화면 캡처
 | 스크롤 애니메이션 | 섹션이 **20%(threshold 0.2)** 보이면 나타남 |
 | 다크 모드 | 버튼으로 전환, localStorage에 저장 |
 | 프로젝트 | GitHub API로 저장소 카드 표시 (로딩/성공/빈/에러) |
-| 문의 폼 | 빈 칸·이메일 형식 검사, 성공 메시지 |
+| 문의 폼 | 빈칸과 이메일 형식을 검사하고 첫 오류로 이동합니다. 확인 후에는 입력란을 비우며 실제 메시지는 전송하지 않습니다. |
 
 ## 핵심 개념
 
@@ -49,7 +49,7 @@ hamburger.addEventListener("click", () => {
 
 **4. ES6 문법**
 - 화살표 함수: `() => {}` 함수를 짧게 쓰는 문법
-- 구조분해 할당: `({ name, html_url })` 객체에서 필요한 값만 꺼내기
+- 구조분해 할당: `({ name, description })` 객체에서 필요한 값만 꺼내기
 - map: 배열의 각 값을 바꿔 새 배열 만들기 (저장소 데이터 → 카드 HTML)
 - 템플릿 리터럴: `` `<h3>${name}</h3>` `` 문자열 안에 값 넣기
 
@@ -75,9 +75,9 @@ React의 "상태가 바뀌면 화면을 다시 그린다"를 직접 함수로 �
 
 ```js
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-let theme = localStorage.getItem("theme") || (systemDark ? "dark" : "light");
+let theme = systemDark ? "dark" : "light";
 ```
-저장된 테마가 있으면 그것을 쓰고, 없으면 운영체제 설정(다크/라이트)을 따릅니다.
+처음에는 운영체제 설정을 따릅니다. 저장된 값이 `dark`나 `light`이면 그 값을 우선합니다. 브라우저가 저장을 차단해도 현재 페이지에서 테마를 바꿀 수 있습니다.
 
 ## 화면
 

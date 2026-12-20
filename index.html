@@ -55,7 +55,7 @@
     <!-- Projects: JS가 GitHub API로 카드를 채움 -->
     <section id="projects">
       <h2>프로젝트</h2>
-      <p class="status"></p> <!-- 로딩/빈/에러 문구 -->
+      <p class="status" role="status"></p> <!-- 로딩/빈/에러 문구 -->
       <button class="retry-btn" type="button">다시 시도</button>
       <div class="cards"></div> <!-- 카드가 들어갈 자리 -->
     </section>
@@ -63,21 +63,22 @@
     <!-- Contact: 문의 폼. label의 for와 input의 id를 맞춰 연결 -->
     <section id="contact">
       <h2>문의하기</h2>
-      <form>
+      <p>입력 연습용입니다. 작성한 내용은 전송되지 않습니다.</p>
+      <form novalidate>
         <label for="name">이름</label>
-        <input id="name" type="text">
+        <input id="name" type="text" required aria-describedby="name-error">
         <p class="error" id="name-error"></p> <!-- 에러 메시지 자리 -->
 
         <label for="email">이메일</label>
-        <input id="email" type="text">
+        <input id="email" type="email" required aria-describedby="email-error">
         <p class="error" id="email-error"></p>
 
         <label for="message">메시지</label>
-        <textarea id="message"></textarea>
+        <textarea id="message" required aria-describedby="message-error"></textarea>
         <p class="error" id="message-error"></p>
 
-        <button class="btn" type="submit">보내기</button>
-        <p class="success"></p> <!-- 성공 메시지 자리 -->
+        <button class="btn" type="submit">입력 확인</button>
+        <p class="success" role="status"></p> <!-- 성공 메시지 자리 -->
       </form>
     </section>
   </main>
