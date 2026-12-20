@@ -1,6 +1,5 @@
-// ===== 1. 다크 모드 =====
-// 이벤트(클릭) → 상태(theme) 변경 → 화면(data-theme) 변경
-const themeBtn = document.querySelector(".theme-btn"); // 버튼 찾기
+// 1. 다크 모드 버튼을 누르면 테마를 바꾸고 선택을 저장한다.
+const themeBtn = document.querySelector(".theme-btn");
 
 // [보너스] 저장된 값이 없으면 운영체제의 다크 모드 설정을 따름
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -15,14 +14,13 @@ try {
   // 저장소를 읽을 수 없으면 시스템 설정을 그대로 사용
 }
 
-// 상태(theme)를 화면에 반영하는 함수
 const renderTheme = () => {
   document.documentElement.setAttribute("data-theme", theme);
   themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
 };
 
 themeBtn.addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark"; // 상태 바꾸기
+  theme = theme === "dark" ? "light" : "dark";
   renderTheme();
   try {
     localStorage.setItem("theme", theme);
@@ -33,96 +31,78 @@ themeBtn.addEventListener("click", () => {
 
 renderTheme(); // 처음 열 때 한 번 적용
 
-
-// ===== 2. 햄버거 메뉴 =====
+// 2. 모바일에서 메뉴를 열고, 항목을 선택하면 닫는다.
 const hamburger = document.querySelector(".hamburger");
 const menu = document.querySelector(".menu");
 
-hamburger.addEventListener("click", () => {
-  menu.classList.toggle("active"); // 있으면 빼고, 없으면 붙임
-});
+const setMenu = (open) => {
+  menu.classList.toggle("active", open);
+  hamburger.setAttribute("aria-expanded", String(open));
+};
 
-// 메뉴 링크를 누르면 메뉴를 닫음
+hamburger.setAttribute("aria-label", "메뉴");
+setMenu(false);
+hamburger.addEventListener("click", () => setMenu(!menu.classList.contains("active")));
 document.querySelectorAll(".menu a").forEach((link) => {
-  link.addEventListener("click", () => {
-    menu.classList.remove("active");
-  });
+  link.addEventListener("click", () => setMenu(false));
 });
 
-
-// ===== 3. 스크롤: 네비게이션 배경(60px), 맨 위로 버튼(300px) =====
+// 3. toggle의 두 번째 값이 참이면 클래스를 붙이고, 거짓이면 뺀다.
 const header = document.querySelector("header");
 const topBtn = document.querySelector(".top-btn");
+const updateScroll = () => {
+  header.classList.toggle("scrolled", window.scrollY >= 60);
+  topBtn.classList.toggle("show", window.scrollY >= 300);
+};
 
-// 스크롤할 때마다 위치(scrollY)를 확인
-window.addEventListener("scroll", () => {
-  if (window.scrollY >= 60) {
-    header.classList.add("scrolled");
-  } else {
-    header.classList.remove("scrolled");
-  }
-
-  if (window.scrollY >= 300) {
-    topBtn.classList.add("show");
-  } else {
-    topBtn.classList.remove("show");
-  }
-});
-
+window.addEventListener("scroll", updateScroll);
+updateScroll();
 topBtn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-
-// ===== 4. 스크롤 애니메이션 (Intersection Observer, threshold 0.2) =====
+// 4. 섹션이 20% 이상 보이면 한 번만 나타나게 한다.
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible"); // 보이면 나타나게
+    if (entry.intersectionRatio >= 0.2) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
     }
   });
 }, { threshold: 0.2 });
+document.querySelectorAll(".fade").forEach((section) => observer.observe(section));
 
-document.querySelectorAll(".fade").forEach((el) => observer.observe(el)); // 관찰 시작
-
-
-// ===== 5. GitHub 프로젝트 =====
-// 이벤트(페이지 로드/재시도) → 상태(loading/success/empty/error) → 화면 변경
-const statusText = document.querySelector(".status");
-const cards = document.querySelector(".cards");
-const retryBtn = document.querySelector(".retry-btn");
+// 5. GitHub 저장소 한 개를 카드 한 장으로 바꾼다.
 const githubUser = "gyungmini306-blip";
+const cards = document.querySelector(".cards");
+const statusText = document.querySelector(".status");
+const retryBtn = document.querySelector(".retry-btn");
 
-// 상태(state)에 맞게 Projects 화면을 그리는 함수
-const renderProjects = (state, repos = []) => {
-  cards.innerHTML = ""; // 이전 카드 지우기
-  retryBtn.classList.remove("show");
-
-  if (state === "loading") {
-    statusText.textContent = "로딩 중...";
-  } else if (state === "error") {
-    statusText.textContent = "프로젝트를 불러올 수 없습니다.";
-    retryBtn.classList.add("show");
-  } else if (state === "empty") {
-    statusText.textContent = "표시할 프로젝트가 없습니다.";
-  } else {
-    statusText.textContent = "";
-    // 저장소마다 카드 하나를 만들고, 이름과 설명은 글자로만 표시
-    const projectCards = repos.map(({ name, description }) => {
-      const card = document.createElement("article");
-      card.className = "card";
-      // 링크는 내 GitHub 주소와 저장소 이름으로만 만든다.
-      const url = `https://github.com/${githubUser}/${encodeURIComponent(name)}`;
-      card.innerHTML = `<h3><a href="${url}"></a></h3><p></p>`;
-      card.querySelector("a").textContent = name;
-      card.querySelector("p").textContent = description || "설명 없음";
-      return card;
-    });
-    cards.append(...projectCards);
-  }
+const createCard = ({ name, description }) => {
+  const card = document.createElement("article");
+  card.className = "card";
+  // 주소만 HTML에 넣고, API가 준 이름과 설명은 글자로 표시한다.
+  const url = `https://github.com/${githubUser}/${encodeURIComponent(name)}`;
+  card.innerHTML = `<h3><a href="${url}"></a></h3><p></p>`;
+  card.querySelector("a").textContent = name;
+  card.querySelector("p").textContent = description || "설명 없음";
+  return card;
 };
 
-// async/await: 응답이 올 때까지 기다렸다가 다음 줄 실행
+// 요청 상태에 따라 안내 문구, 재시도 버튼, 카드 목록을 갱신한다.
+const messages = {
+  loading: "로딩 중...",
+  success: "",
+  empty: "표시할 프로젝트가 없습니다.",
+  error: "프로젝트를 불러올 수 없습니다."
+};
+
+const renderProjects = (state, repos = []) => {
+  statusText.textContent = messages[state];
+  retryBtn.classList.toggle("show", state === "error");
+  cards.replaceChildren(...repos.map(createCard));
+};
+
 const loadProjects = async () => {
   renderProjects("loading");
 
@@ -130,9 +110,9 @@ const loadProjects = async () => {
     const res = await fetch(`https://api.github.com/users/${githubUser}/repos`);
     if (!res.ok) throw new Error(res.status); // 403(요청 제한) 등도 에러로 처리
 
-    const repos = await res.json(); // 응답을 배열로 변환
+    const repos = await res.json();
     renderProjects(repos.length === 0 ? "empty" : "success", repos);
-  } catch (error) { // 네트워크 오류, 403 등
+  } catch {
     renderProjects("error");
   }
 };
@@ -140,16 +120,13 @@ const loadProjects = async () => {
 retryBtn.addEventListener("click", loadProjects);
 loadProjects();
 
-
-// ===== 6. 문의 폼 유효성 검사 =====
-// 이벤트(입력/제출) → 상태(에러 메시지) 변경 → 화면(에러 표시/숨김)
+// 6. 입력 중에는 해당 칸만, 제출할 때는 세 칸을 모두 검사한다.
 const form = document.querySelector("form");
 const success = document.querySelector(".success");
 const fields = ["name", "email", "message"];
 // 브라우저의 이메일 검사에 더해 도메인에 점이 있는지 확인
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// 한 칸을 검사하고, 통과하면 true를 돌려줌
 const validate = (id) => {
   const field = document.querySelector(`#${id}`);
   const value = field.value.trim();
@@ -166,7 +143,6 @@ const validate = (id) => {
   return error === "";
 };
 
-// 입력할 때마다 해당 칸 검사
 fields.forEach((id) => {
   document.querySelector(`#${id}`).addEventListener("input", () => {
     success.textContent = "";
@@ -177,14 +153,13 @@ fields.forEach((id) => {
 form.addEventListener("submit", (event) => {
   event.preventDefault(); // 새로고침(기본 동작) 막기
 
-  const results = fields.map(validate); // 세 칸 모두 검사
-  const firstError = results.indexOf(false);
-  if (firstError !== -1) {
+  const errors = fields.filter((id) => !validate(id));
+  if (errors.length > 0) {
     success.textContent = "";
-    document.querySelector(`#${fields[firstError]}`).focus();
+    document.querySelector(`#${errors[0]}`).focus();
     return;
   }
 
-  success.textContent = "입력한 내용을 확인했습니다.";
+  success.textContent = "입력 형식이 올바릅니다.";
   form.reset(); // 입력칸 비우기
 });
