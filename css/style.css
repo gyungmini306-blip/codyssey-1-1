@@ -45,6 +45,7 @@ section {
 header {
   position: sticky;
   top: 0;
+  z-index: 1;
   background: var(--bg);
 }
 
@@ -67,10 +68,13 @@ nav {
   list-style: none;
 }
 
-/* 햄버거 클릭 시 JS가 active 클래스를 붙였다 뗌 */
-.menu.active {
-  display: block;
-  width: 100%; /* 열린 메뉴는 아랫줄에 표시 */
+/* 모바일에서만 열린 메뉴를 버튼 아래에 배치한다. */
+@media (width < 768px) {
+  .menu.active {
+    display: block;
+    order: 1;
+    width: 100%;
+  }
 }
 
 /* 4. 버튼: hover + transition */
@@ -100,6 +104,7 @@ button:hover {
 
 /* 카드: 그림자(box-shadow) + hover 시 살짝 위로 */
 .card {
+  overflow-wrap: anywhere; /* 긴 저장소 이름도 카드 안에서 줄바꿈 */
   padding: var(--gap);
   background: var(--card);
   border-radius: 8px;
