@@ -4,17 +4,31 @@ const themeBtn = document.querySelector(".theme-btn"); // 버튼 찾기
 
 // [보너스] 저장된 값이 없으면 운영체제의 다크 모드 설정을 따름
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-let theme = localStorage.getItem("theme") || (systemDark ? "dark" : "light");
+let theme = systemDark ? "dark" : "light";
+
+try {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    theme = savedTheme;
+  }
+} catch {
+  // 저장소를 읽을 수 없으면 시스템 설정을 그대로 사용
+}
 
 // 상태(theme)를 화면에 반영하는 함수
 const renderTheme = () => {
   document.documentElement.setAttribute("data-theme", theme);
+  themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
 };
 
 themeBtn.addEventListener("click", () => {
   theme = theme === "dark" ? "light" : "dark"; // 상태 바꾸기
-  localStorage.setItem("theme", theme); // 새로고침 후에도 유지
   renderTheme();
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // 저장이 차단돼도 현재 페이지에서는 테마를 바꿀 수 있음
+  }
 });
 
 renderTheme(); // 처음 열 때 한 번 적용
@@ -77,6 +91,7 @@ document.querySelectorAll(".fade").forEach((el) => observer.observe(el)); // 관
 const statusText = document.querySelector(".status");
 const cards = document.querySelector(".cards");
 const retryBtn = document.querySelector(".retry-btn");
+const githubUser = "gyungmini306-blip";
 
 // 상태(state)에 맞게 Projects 화면을 그리는 함수
 const renderProjects = (state, repos = []) => {
@@ -92,15 +107,18 @@ const renderProjects = (state, repos = []) => {
     statusText.textContent = "표시할 프로젝트가 없습니다.";
   } else {
     statusText.textContent = "";
-    // map: 저장소 데이터 → 카드 HTML, 구조분해로 필요한 값만 꺼냄
-    cards.innerHTML = repos
-      .map(({ name, html_url, description }) => `
-        <article class="card">
-          <h3><a href="${html_url}">${name}</a></h3>
-          <p>${description || "설명 없음"}</p>
-        </article>
-      `)
-      .join(""); // 배열을 하나의 문자열로 합침
+    // 저장소마다 카드 하나를 만들고, 이름과 설명은 글자로만 표시
+    const projectCards = repos.map(({ name, description }) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      // 링크는 내 GitHub 주소와 저장소 이름으로만 만든다.
+      const url = `https://github.com/${githubUser}/${encodeURIComponent(name)}`;
+      card.innerHTML = `<h3><a href="${url}"></a></h3><p></p>`;
+      card.querySelector("a").textContent = name;
+      card.querySelector("p").textContent = description || "설명 없음";
+      return card;
+    });
+    cards.append(...projectCards);
   }
 };
 
@@ -109,7 +127,7 @@ const loadProjects = async () => {
   renderProjects("loading");
 
   try {
-    const res = await fetch("https://api.github.com/users/gyungmini306-blip/repos");
+    const res = await fetch(`https://api.github.com/users/${githubUser}/repos`);
     if (!res.ok) throw new Error(res.status); // 403(요청 제한) 등도 에러로 처리
 
     const repos = await res.json(); // 응답을 배열로 변환
@@ -128,36 +146,45 @@ loadProjects();
 const form = document.querySelector("form");
 const success = document.querySelector(".success");
 const fields = ["name", "email", "message"];
+// 브라우저의 이메일 검사에 더해 도메인에 점이 있는지 확인
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // 한 칸을 검사하고, 통과하면 true를 돌려줌
 const validate = (id) => {
-  const value = document.querySelector(`#${id}`).value.trim();
+  const field = document.querySelector(`#${id}`);
+  const value = field.value.trim();
   let error = "";
 
   if (value === "") {
     error = "필수 입력입니다.";
-  } else if (id === "email" && !/^\S+@\S+\.\S+$/.test(value)) {
+  } else if (id === "email" && (field.validity.typeMismatch || !emailPattern.test(value))) {
     error = "이메일 형식이 올바르지 않습니다.";
   }
 
+  field.setAttribute("aria-invalid", String(error !== ""));
   document.querySelector(`#${id}-error`).textContent = error;
   return error === "";
 };
 
 // 입력할 때마다 해당 칸 검사
 fields.forEach((id) => {
-  document.querySelector(`#${id}`).addEventListener("input", () => validate(id));
+  document.querySelector(`#${id}`).addEventListener("input", () => {
+    success.textContent = "";
+    validate(id);
+  });
 });
 
 form.addEventListener("submit", (event) => {
   event.preventDefault(); // 새로고침(기본 동작) 막기
 
   const results = fields.map(validate); // 세 칸 모두 검사
-  if (results.includes(false)) {
+  const firstError = results.indexOf(false);
+  if (firstError !== -1) {
     success.textContent = "";
+    document.querySelector(`#${fields[firstError]}`).focus();
     return;
   }
 
-  success.textContent = "문의가 접수되었습니다!";
+  success.textContent = "입력한 내용을 확인했습니다.";
   form.reset(); // 입력칸 비우기
 });
