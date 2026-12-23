@@ -32,6 +32,9 @@
 1. **클릭은 어떻게 처리하나?** `querySelector`로 버튼을 찾고 `addEventListener`로 클릭할 때 실행할 함수를 연결한다.
 2. **저장소가 카드로 바뀌는 과정은?** `fetch`로 요청하고 `await`로 응답을 기다린다. `map(createCard)`가 각 저장소의 이름과 설명을 카드로 바꾼다.
 3. **요청이 실패하면?** 403 등은 `res.ok`로 확인한다. 네트워크 오류와 함께 `catch`에서 처리하고 재시도 버튼을 보여 준다.
+4. **시맨틱 태그를 왜 쓰나?** `header`, `nav`, `main`, `section`, `article`, `footer`는 이름만 봐도 역할을 알 수 있다. 상단은 `header`와 `nav`, 본문은 `main` 안에 주제별 `section`, 프로젝트 카드는 `article`, 하단은 `footer`로 나눴다.
+5. **Flexbox와 Grid는 언제 쓰나?** Flexbox는 한 방향으로 늘어놓을 때 쓴다. 메뉴는 로고를 왼쪽, 항목을 오른쪽에 두려고 Flexbox를 썼다. Grid는 행과 열로 배치할 때 쓴다. 카드는 `repeat(auto-fit, minmax(220px, 1fr))`로 화면 폭에 따라 열 수가 바뀐다.
+6. **ES6 문법은 어디에 썼나?** 화살표 함수 `() => {}`로 함수를 짧게 쓴다. 구조분해 할당 `({ name, description })`으로 저장소 데이터에서 필요한 값만 꺼낸다. `map`은 저장소마다 카드를 만들고, `filter`는 검사에 실패한 입력란만 골라낸다.
 
 ## 화면
 

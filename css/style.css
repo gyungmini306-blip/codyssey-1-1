@@ -161,6 +161,8 @@ textarea {
 @media (min-width: 768px) {
   .menu {
     display: flex;
+    margin-left: auto;
+    margin-right: var(--gap);
     gap: var(--gap);
   }
 

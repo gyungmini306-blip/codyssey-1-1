@@ -99,7 +99,8 @@ const messages = {
 
 const renderProjects = (state, repos = []) => {
   statusText.textContent = messages[state];
-  retryBtn.classList.toggle("show", state === "error");
+  retryBtn.classList.remove("show");
+  if (state === "error") retryBtn.classList.add("show");
   cards.replaceChildren(...repos.map(createCard));
 };
 
