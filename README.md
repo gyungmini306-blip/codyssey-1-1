@@ -2,78 +2,125 @@
 
 [자기소개 페이지 열기](https://gyungmini306-blip.github.io/codyssey-1-1/)
 
-이 페이지에서는 제 소개와 배우고 있는 기술, GitHub에 공개한 프로젝트를 한눈에 볼 수 있습니다. 과제의 목표는 **사용자가 버튼을 누르거나 데이터를 불러올 때 화면이 어떻게 바뀌는지** 직접 구현하는 것입니다.
+외부 라이브러리 없이 순수 **HTML · CSS · JavaScript**만으로 만든 반응형 포트폴리오 웹사이트입니다.
+이 문서만 순서대로 보면서 **설계 이유 → 코드 위치 → 동작 흐름**을 바로 설명할 수 있도록 정리했습니다.
 
-## 1. 페이지 구성
+---
 
-첫 화면에서 **프로젝트 보기**를 누르면 같은 페이지의 프로젝트 목록으로 부드럽게 이동합니다. 이 동작을 예로 들면 세 가지 웹 기술의 역할을 구분할 수 있습니다.
+## 1. 프로젝트 개요 및 폴더 구조
 
-| 사용 기술 | 이 페이지에서 맡은 일 |
+| 경로 | 역할 |
 | --- | --- |
-| [HTML](index.html) | 버튼과 이동할 위치를 만듭니다. 링크의 `#projects`와 프로젝트 영역의 `id="projects"`가 연결됩니다. |
-| [CSS](css/style.css) | 부드러운 스크롤 효과를 주고 화면 너비에 맞춰 카드의 열 수를 조절합니다. |
-| [JavaScript](js/main.js) | GitHub에서 프로젝트 정보를 받아 목록에 카드를 채웁니다. |
+| [`index.html`](index.html) | 페이지 뼈대와 시맨틱 구조(Hero, About, Skills, Projects, Contact, Footer) |
+| [`css/style.css`](css/style.css) | CSS 변수, 다크 모드, Flexbox/Grid 레이아웃, 반응형 스타일 |
+| [`js/main.js`](js/main.js) | DOM 조작, 이벤트 처리, 다크 모드 저장, GitHub API 연동, 폼 검증 |
+| [`images/profile.png`](images/profile.png) | 자기소개 프로필 이미지 |
+| [`screenshots/`](screenshots/) | 데스크톱 · 모바일 · 다크 모드 실행 화면 캡처 |
 
-## 2. 모바일 메뉴가 열리고 닫히는 과정
+- **외부 연결**: `index.html`에서 `<link rel="stylesheet" href="css/style.css">`로 CSS를, `<script src="js/main.js" defer></script>`로 JS를 연결합니다. `defer`를 써서 HTML 파싱이 끝난 뒤 스크립트가 안전하게 실행됩니다.
+- **제약 준수**: `var`, 인라인 `style="..."`, HTML `onclick="..."`, 외부 프레임워크를 사용하지 않았습니다.
 
-화면 너비가 **768px 미만**이면 상단 메뉴가 ☰ 버튼으로 바뀝니다. 한 번 누르면 메뉴가 열리고, 다시 누르거나 메뉴 항목을 선택하면 닫힙니다.
+---
 
-[메뉴 코드](js/main.js#L35-L48)에서 이 동작을 결정하는 줄입니다.
+## 2. 과제 목표별 핵심 설명 (발표·리뷰 가이드)
 
-```js
-menu.classList.toggle("active", open);
-```
+### 2-1. HTML 시맨틱 태그를 쓴 이유와 구조 설계 기준
+- **왜 사용하는가?**
+  - 모든 영역을 `<div>`로만 묶으면 코드만 보고 각 영역의 역할을 알기 어렵습니다.
+  - 시맨틱 태그를 쓰면 **검색엔진(SEO)**, **스크린 리더(접근성)**, 그리고 **다른 개발자**가 문서 구조를 즉시 파악할 수 있습니다.
+- **설계 기준** ([`index.html`](index.html#L13-L90)):
+  - `<header>` / `<nav>`: 상단 고정 영역과 섹션 이동 앵커 링크(`#hero`, `#about`, `#skills`, `#projects`, `#contact`)
+  - `<main>`: 페이지의 핵심 본문을 감싸고, 주제별로 5개의 `<section>`(Hero, About, Skills, Projects, Contact)으로 분리
+  - `<article>`: 독립적으로 의미를 갖는 GitHub 저장소 카드 1장을 JS에서 `<article class="card">`로 동적 생성 ([`js/main.js`](js/main.js#L79-L87))
+  - `<footer>`: 저작권과 GitHub 링크
+  - 접근성: 프로필 이미지에 의미 있는 `alt` 속성, 모든 입력 칸에 `<label for="...">`와 `id` 매칭, 에러 문구에 `aria-describedby` 적용
 
-`open`은 메뉴를 열지 닫을지 나타내는 값입니다. 참이면 메뉴에 `active`라는 표시를 붙이고, 거짓이면 뗍니다. CSS는 이 표시가 있을 때 메뉴를 보여 줍니다.
+### 2-2. CSS Flexbox vs Grid 차이 및 선택 기준
+- **차이점**:
+  - **Flexbox (1차원 레이아웃)**: 가로(행) 또는 세로(열) **한 방향**으로 요소를 정렬하고 간격을 배분할 때 유리합니다.
+  - **Grid (2차원 레이아웃)**: **행과 열을 동시에** 제어하며, 화면 너비에 따라 카드 열 수를 자동으로 바꿀 때 유리합니다.
+- **이 프로젝트의 선택** ([`css/style.css`](css/style.css#L56-L99)):
+  - **상단 네비게이션(`nav`) → Flexbox**: 로고를 왼쪽, 메뉴와 버튼을 오른쪽에 한 줄로 정렬 (`display: flex; justify-content: space-between; align-items: center;`)
+  - **프로젝트 카드(`.cards`) → Grid**: `grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))`로 화면이 좁으면 1열, 넓어지면 2~3열로 자동 배치
+- **모바일 퍼스트 반응형**: 기본 스타일을 모바일 기준으로 작성하고, `768px`(태블릿: 햄버거 숨기고 가로 메뉴 표시)과 `1024px`(데스크톱: 본문 최대 폭 `960px` 제한)에서 `@media (min-width: ...)`로 확장했습니다 ([`css/style.css`](css/style.css#L157-L180)).
 
-이렇게 **버튼 클릭 → 열림 상태 변경 → 화면에 메뉴 표시** 순서로 동작합니다.
+### 2-3. `querySelector`로 DOM 선택 & `addEventListener`로 이벤트 연결
+- **동작 흐름**: `querySelector` / `querySelectorAll`로 제어할 HTML 요소를 가져온 뒤, `addEventListener`로 사용자 행동(`click`, `scroll`, `input`, `submit`)이 일어났을 때 실행할 함수를 연결합니다.
+- **실제 예시 — 모바일 햄버거 메뉴** ([`js/main.js`](js/main.js#L35-L48)):
+  ```js
+  const hamburger = document.querySelector(".hamburger");
+  const menu = document.querySelector(".menu");
 
-## 3. GitHub 프로젝트가 카드로 표시되는 과정
+  const setMenu = (open) => {
+    menu.classList.toggle("active", open);
+    hamburger.setAttribute("aria-expanded", String(open));
+  };
 
-GitHub에는 프로젝트별로 코드를 보관하는 저장소가 있습니다. 페이지를 열면 [프로젝트 불러오기 함수](js/main.js#L107-L122)가 GitHub API를 통해 공개 저장소 목록을 요청합니다. API는 프로그램끼리 데이터를 주고받는 창구입니다.
+  hamburger.addEventListener("click", () => setMenu(!menu.classList.contains("active")));
+  ```
+  - `768px` 미만에서 ☰ 버튼을 클릭하면 `active` 클래스를 붙였다 떼어 메뉴를 열고 닫습니다.
+  - `document.querySelectorAll(".menu a").forEach(...)`로 메뉴 항목을 눌렀을 때도 자동으로 닫히게 했습니다.
 
-| 요청 상태 | 화면에 보이는 내용 |
-| --- | --- |
-| 응답을 기다리는 중 | 로딩 중... |
-| 목록을 받음 | 저장소마다 이름, 설명, 링크가 담긴 카드 한 장 |
-| 목록이 비어 있음 | 표시할 프로젝트가 없습니다. |
-| 요청에 실패함 | 오류 안내와 **다시 시도** 버튼 |
+### 2-4. ES6+ 문법(화살표 함수, 구조분해 할당, `map`/`filter`/`forEach`)
+- **화살표 함수 (`=>`)**: 이벤트 콜백이나 짧은 변환 함수를 간결하게 작성합니다 (`renderTheme`, `createCard`, `validate` 등).
+- **구조분해 할당 + 템플릿 리터럴** ([`js/main.js`](js/main.js#L79-L87)):
+  ```js
+  const createCard = ({ name, description }) => {
+    const card = document.createElement("article");
+    const url = `https://github.com/${githubUser}/${encodeURIComponent(name)}`;
+    card.innerHTML = `<h3><a href="${url}"></a></h3><p></p>`;
+    card.querySelector("a").textContent = name;
+    card.querySelector("p").textContent = description || "설명 없음";
+    return card;
+  };
+  ```
+  - API 응답 객체에서 필요한 `name`, `description`만 바로 꺼내 쓰고, URL은 템플릿 리터럴로 조합합니다. (XSS 방지를 위해 텍스트는 `textContent`로 안전하게 삽입)
+- **배열 메서드**:
+  - `map`: `repos.map(createCard)` — GitHub 저장소 데이터 배열을 DOM 카드 배열로 1:1 변환 ([`js/main.js`](js/main.js#L104))
+  - `filter`: `fields.filter((id) => !validate(id))` — 폼 제출 시 유효성 검사를 통과하지 못한 필드만 추려 첫 오류 칸에 포커스 이동 ([`js/main.js`](js/main.js#L158))
+  - `forEach`: 메뉴 링크, `.fade` 섹션, 폼 입력 필드를 순회하며 이벤트/옵저버 등록 ([`js/main.js`](js/main.js#L45-L47), [`L71`](js/main.js#L71), [`L147`](js/main.js#L147))
 
-예를 들어 저장소 3개를 받으면 `repos.map(createCard)`가 각 저장소를 카드 한 장으로 바꿔 총 3장을 만듭니다. 카드 제목을 누르면 해당 저장소로 이동합니다.
+### 2-5. `fetch` + `async/await` 비동기 처리와 UI 상태 표현
+- **왜 비동기(`async/await`)를 쓰는가?**
+  - 네트워크 요청은 응답까지 시간이 걸립니다. 비동기로 처리해야 데이터를 기다리는 동안에도 스크롤이나 다크 모드 버튼 등 다른 UI가 멈추지 않습니다.
+- **구현 흐름** ([`js/main.js`](js/main.js#L90-L120)):
+  1. `loadProjects()` 시작 시 즉시 `renderProjects("loading")` 호출
+  2. `await fetch("https://api.github.com/users/gyungmini306-blip/repos")`로 공개 저장소 목록 요청
+  3. `fetch`는 403(레이트 리밋)·404 같은 HTTP 오류에서 자동으로 예외를 던지지 않으므로 `if (!res.ok) throw new Error(res.status)`로 직접 확인
+  4. `try/catch`로 네트워크 끊김과 HTTP 오류를 모두 잡아 에러 UI와 **다시 시도** 버튼 표시
 
-## 4. 문의 입력 검사
+| 상태 | 조건 | 화면에 표시되는 UI |
+| --- | --- | --- |
+| 로딩 (`loading`) | API 요청 직후 | `"로딩 중..."` 안내 문구 |
+| 성공 (`success`) | 응답 정상 & 저장소 1개 이상 | `repos.map(createCard)`로 카드 목록 렌더링 |
+| 빈 상태 (`empty`) | 응답 정상 & 저장소 0개 | `"표시할 프로젝트가 없습니다."` |
+| 에러 (`error`) | 네트워크 실패 또는 `!res.ok` (403 등) | `"프로젝트를 불러올 수 없습니다."` + **다시 시도** 버튼 |
 
-이름과 메시지를 채우고 이메일에 `abc`를 입력하면 형식 오류가 표시됩니다. `abc@example.com`으로 고치고 **입력 확인**을 누르면 확인 문구가 나오고 입력칸이 비워집니다.
+### 2-6. "이벤트 → 상태 변경 → DOM 업데이트" 흐름 (React 상태-렌더링의 기초)
+이 페이지의 핵심 기능은 모두 **사용자 이벤트 발생 → 상태(변수/데이터) 변경 → 렌더링 함수가 DOM 갱신**의 단방향 흐름으로 설계했습니다.
 
-[입력 검사 코드](js/main.js#L131-L166)는 빈칸과 이메일 형식을 검사하고, 오류가 여러 개면 첫 번째 칸으로 커서를 옮깁니다. 이 폼은 입력 연습용이므로 실제 메시지는 전송하지 않습니다.
+| 기능 | ① 사용자 이벤트 | ② 상태 변경 | ③ DOM 업데이트 |
+| --- | --- | --- | --- |
+| **다크 모드** ([`L1-L32`](js/main.js#L1-L32)) | 테마 버튼 `click` | `theme` (`"light"` ↔ `"dark"`) 변경 + `localStorage` 저장 | `renderTheme()`가 `<html data-theme>`과 `aria-pressed` 갱신 |
+| **GitHub API** ([`L90-L120`](js/main.js#L90-L120)) | 페이지 로드 / 재시도 버튼 `click` | 요청 상태(`loading` → `success` / `empty` / `error`) 변경 | `renderProjects()`가 상태 문구·재시도 버튼·카드 목록 갱신 |
+| **문의 폼 검증** ([`L124-L166`](js/main.js#L124-L166)) | 필드 `input` / 폼 `submit` (`preventDefault`) | 각 필드 유효성 상태(`error` 문자열) 계산 | 에러 문구·`aria-invalid` 갱신, 모두 통과 시 성공 문구 표시 후 `reset()` |
+| **모바일 메뉴** ([`L35-L48`](js/main.js#L35-L48)) | 햄버거 버튼 / 메뉴 링크 `click` | 열림 상태(`open`: `true` / `false`) 변경 | `setMenu()`가 `.menu.active` 클래스와 `aria-expanded` 갱신 |
 
-## 5. 다크 모드와 스크롤
+---
 
-**보너스 기능은 기기의 다크 모드 감지입니다.** 처음 열 때는 `matchMedia`로 기기의 밝은 화면·어두운 화면 설정을 읽습니다. 사용자가 직접 바꾼 뒤에는 브라우저 저장 공간인 `localStorage`에 선택을 기록해 새로고침해도 유지합니다.
+## 3. 인터랙션 기준값 및 보너스 기능
 
-| 스크롤 기준 | 화면 변화 |
-| --- | --- |
-| 위에서 60px 이상 이동 | 상단 메뉴의 배경색이 바뀝니다. |
-| 위에서 300px 이상 이동 | 맨 위로 돌아가는 ↑ 버튼이 나타납니다. |
-| 소개 또는 기술 영역이 20% 이상 보임 | `IntersectionObserver`가 감지해 해당 영역을 서서히 보여 줍니다. |
+- **보너스 과제 (시스템 다크 모드 감지)**: `localStorage`에 저장된 선택이 없으면 `window.matchMedia("(prefers-color-scheme: dark)").matches`로 운영체제 테마를 자동 적용합니다 ([`js/main.js`](js/main.js#L4-L15)).
 
-<details>
-<summary><strong>코드에 나오는 용어</strong></summary>
+| 항목 | 설정 기준값 | 동작 설명 |
+| --- | --- | --- |
+| 네비게이션 스타일 변경 | `window.scrollY >= 60` | 상단 `header`에 `scrolled` 클래스를 붙여 배경색 변경 ([`js/main.js`](js/main.js#L54)) |
+| 스크롤 탑 버튼 표시 | `window.scrollY >= 300` | 우측 하단 `↑` 버튼 표시, 클릭 시 맨 위로 부드럽게 이동 ([`js/main.js`](js/main.js#L55-L60)) |
+| 스크롤 애니메이션 | `IntersectionObserver` `threshold: 0.2` | `.fade` 섹션(소개·기술)이 20% 이상 보이면 `visible` 클래스로 페이드인 ([`js/main.js`](js/main.js#L64-L71)) |
 
-| 용어 | 이 페이지에서 쓰인 방식 |
-| --- | --- |
-| 시맨틱 태그 | `nav`는 메뉴, `main`은 본문, `section`은 주제별 영역처럼 이름으로 역할을 나타냅니다. |
-| Flexbox와 Grid | 상단 메뉴는 Flexbox로 한 줄에 정렬하고, 프로젝트 카드는 Grid로 행과 열에 맞춰 배치합니다. |
-| DOM | 브라우저가 HTML을 읽어서 만든 문서 구조입니다. JavaScript는 이 구조에서 버튼이나 메뉴를 찾아 바꿉니다. |
-| `querySelector`와 `addEventListener` | 화면에서 버튼을 찾고 클릭할 때 실행할 함수를 연결합니다. |
-| `fetch`와 `async/await` | GitHub에 요청을 보내고 응답이 오면 다음 작업을 이어 갑니다. 기다리는 동안에도 메뉴를 사용할 수 있습니다. |
-| `res.ok`와 `catch` | 403처럼 실패한 응답을 확인하고, 연결이 끊긴 경우와 함께 오류 안내를 표시합니다. |
-| 화살표 함수와 구조 분해 | `({ name, description }) => ...`은 저장소에서 이름과 설명을 꺼내 사용하는 함수입니다. |
-| `filter`와 `preventDefault` | `filter`로 잘못 입력한 칸만 골라냅니다. `preventDefault`로 브라우저의 기본 제출 동작을 막습니다. |
+---
 
-</details>
-
-## 화면
+## 4. 실행 화면 (스크린샷)
 
 | 데스크톱 | 모바일 | 다크 모드 |
 | --- | --- | --- |
