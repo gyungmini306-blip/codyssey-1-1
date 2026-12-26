@@ -95,7 +95,19 @@ button:hover {
   color: var(--bg);
 }
 
-/* 5. 프로젝트 카드: Grid (auto-fit + minmax) */
+/* 5. 프로젝트 필터 & 카드: Grid (auto-fit + minmax) */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--gap);
+}
+
+.filter-btn.active {
+  background: var(--main);
+  color: var(--bg);
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -110,6 +122,13 @@ button:hover {
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transition: transform 0.3s;
+}
+
+.card .lang {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--main);
 }
 
 .card:hover {

@@ -1,9 +1,6 @@
 // 1. 다크 모드 버튼을 누르면 테마를 바꾸고 선택을 저장한다.
 const themeBtn = document.querySelector(".theme-btn");
-
-// [보너스] 저장된 값이 없으면 운영체제의 다크 모드 설정을 따름
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-let theme = systemDark ? "dark" : "light";
+let theme = "light";
 
 try {
   const savedTheme = localStorage.getItem("theme");
@@ -11,7 +8,7 @@ try {
     theme = savedTheme;
   }
 } catch {
-  // 저장소를 읽을 수 없으면 시스템 설정을 그대로 사용
+  // 저장소를 읽을 수 없으면 기본 라이트 테마를 사용
 }
 
 const renderTheme = () => {
@@ -72,24 +69,56 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 document.querySelectorAll(".fade").forEach((section) => observer.observe(section));
 
-// 5. GitHub 저장소 한 개를 카드 한 장으로 바꾼다.
+// 5. GitHub 저장소를 불러와 언어별로 필터링하고 카드로 표시한다.
 const githubUser = "gyungmini306-blip";
+const filtersBox = document.querySelector(".filters");
 const cards = document.querySelector(".cards");
 const statusText = document.querySelector(".status");
 const retryBtn = document.querySelector(".retry-btn");
 
-const createCard = ({ name, description }) => {
+let allRepos = [];
+let selectedLang = "전체";
+
+const createCard = ({ name, description, language }) => {
   const card = document.createElement("article");
   card.className = "card";
   // 주소만 HTML에 넣고, API가 준 이름과 설명은 글자로 표시한다.
   const url = `https://github.com/${githubUser}/${encodeURIComponent(name)}`;
-  card.innerHTML = `<h3><a href="${url}"></a></h3><p></p>`;
+  card.innerHTML = `<h3><a href="${url}"></a></h3><p></p><small class="lang"></small>`;
   card.querySelector("a").textContent = name;
   card.querySelector("p").textContent = description || "설명 없음";
+  card.querySelector(".lang").textContent = language || "기타";
   return card;
 };
 
-// 요청 상태에 따라 안내 문구, 재시도 버튼, 카드 목록을 갱신한다.
+// [보너스] 선택된 언어에 맞는 저장소만 array.filter()로 걸러 렌더링한다.
+const renderFilteredProjects = () => {
+  const filtered = allRepos.filter(
+    (repo) => selectedLang === "전체" || (repo.language || "기타") === selectedLang
+  );
+  cards.replaceChildren(...filtered.map(createCard));
+};
+
+const renderFilters = () => {
+  const languages = ["전체", ...new Set(allRepos.map((repo) => repo.language || "기타"))];
+  const buttons = languages.map((lang) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-btn";
+    btn.textContent = lang;
+    btn.classList.toggle("active", lang === selectedLang);
+    btn.setAttribute("aria-pressed", String(lang === selectedLang));
+    btn.addEventListener("click", () => {
+      selectedLang = lang;
+      renderFilters();
+      renderFilteredProjects();
+    });
+    return btn;
+  });
+  filtersBox.replaceChildren(...buttons);
+};
+
+// 요청 상태에 따라 안내 문구, 재시도 버튼, 필터, 카드 목록을 갱신한다.
 const messages = {
   loading: "로딩 중...",
   success: "",
@@ -101,7 +130,17 @@ const renderProjects = (state, repos = []) => {
   statusText.textContent = messages[state];
   retryBtn.classList.remove("show");
   if (state === "error") retryBtn.classList.add("show");
-  cards.replaceChildren(...repos.map(createCard));
+
+  if (state === "success") {
+    allRepos = repos;
+    selectedLang = "전체";
+    renderFilters();
+    renderFilteredProjects();
+  } else {
+    allRepos = [];
+    filtersBox.replaceChildren();
+    cards.replaceChildren();
+  }
 };
 
 const loadProjects = async () => {
