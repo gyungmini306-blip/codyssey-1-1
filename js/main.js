@@ -1,26 +1,34 @@
-// 1. 다크 모드 버튼을 누르면 테마를 바꾸고 선택을 저장한다.
+// 0. 화면 상태를 한곳에서 일관되게 관리하는 중앙 state 객체
+const state = {
+  theme: "light",
+  menuOpen: false,
+  projectStatus: "idle",
+  repos: [],
+  selectedLang: "전체"
+};
+
+// 1. 다크 모드 버튼을 누르면 테마 상태를 바꾸고 localStorage에 저장한다.
 const themeBtn = document.querySelector(".theme-btn");
-let theme = "light";
 
 try {
   const savedTheme = localStorage.getItem("theme");
   if (savedTheme === "light" || savedTheme === "dark") {
-    theme = savedTheme;
+    state.theme = savedTheme;
   }
 } catch {
   // 저장소를 읽을 수 없으면 기본 라이트 테마를 사용
 }
 
 const renderTheme = () => {
-  document.documentElement.setAttribute("data-theme", theme);
-  themeBtn.setAttribute("aria-pressed", String(theme === "dark"));
+  document.documentElement.setAttribute("data-theme", state.theme);
+  themeBtn.setAttribute("aria-pressed", String(state.theme === "dark"));
 };
 
 themeBtn.addEventListener("click", () => {
-  theme = theme === "dark" ? "light" : "dark";
+  state.theme = state.theme === "dark" ? "light" : "dark";
   renderTheme();
   try {
-    localStorage.setItem("theme", theme);
+    localStorage.setItem("theme", state.theme);
   } catch {
     // 저장이 차단돼도 현재 페이지에서는 테마를 바꿀 수 있음
   }
@@ -33,13 +41,14 @@ const hamburger = document.querySelector(".hamburger");
 const menu = document.querySelector(".menu");
 
 const setMenu = (open) => {
-  menu.classList.toggle("active", open);
-  hamburger.setAttribute("aria-expanded", String(open));
+  state.menuOpen = open;
+  menu.classList.toggle("active", state.menuOpen);
+  hamburger.setAttribute("aria-expanded", String(state.menuOpen));
 };
 
 hamburger.setAttribute("aria-label", "메뉴");
 setMenu(false);
-hamburger.addEventListener("click", () => setMenu(!menu.classList.contains("active")));
+hamburger.addEventListener("click", () => setMenu(!state.menuOpen));
 document.querySelectorAll(".menu a").forEach((link) => {
   link.addEventListener("click", () => setMenu(false));
 });
@@ -76,9 +85,6 @@ const cards = document.querySelector(".cards");
 const statusText = document.querySelector(".status");
 const retryBtn = document.querySelector(".retry-btn");
 
-let allRepos = [];
-let selectedLang = "전체";
-
 const createCard = ({ name, description, language }) => {
   const card = document.createElement("article");
   card.className = "card";
@@ -93,23 +99,23 @@ const createCard = ({ name, description, language }) => {
 
 // [보너스] 선택된 언어에 맞는 저장소만 array.filter()로 걸러 렌더링한다.
 const renderFilteredProjects = () => {
-  const filtered = allRepos.filter(
-    (repo) => selectedLang === "전체" || (repo.language || "기타") === selectedLang
+  const filtered = state.repos.filter(
+    (repo) => state.selectedLang === "전체" || (repo.language || "기타") === state.selectedLang
   );
   cards.replaceChildren(...filtered.map(createCard));
 };
 
 const renderFilters = () => {
-  const languages = ["전체", ...new Set(allRepos.map((repo) => repo.language || "기타"))];
+  const languages = ["전체", ...new Set(state.repos.map((repo) => repo.language || "기타"))];
   const buttons = languages.map((lang) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "filter-btn";
     btn.textContent = lang;
-    btn.classList.toggle("active", lang === selectedLang);
-    btn.setAttribute("aria-pressed", String(lang === selectedLang));
+    btn.classList.toggle("active", lang === state.selectedLang);
+    btn.setAttribute("aria-pressed", String(lang === state.selectedLang));
     btn.addEventListener("click", () => {
-      selectedLang = lang;
+      state.selectedLang = lang;
       renderFilters();
       renderFilteredProjects();
     });
@@ -126,24 +132,27 @@ const messages = {
   error: "프로젝트를 불러올 수 없습니다."
 };
 
-const renderProjects = (state, repos = []) => {
-  statusText.textContent = messages[state];
+const renderProjects = (projectStatus, repos = []) => {
+  state.projectStatus = projectStatus;
+  statusText.textContent = messages[projectStatus];
   retryBtn.classList.remove("show");
-  if (state === "error") retryBtn.classList.add("show");
+  if (projectStatus === "error") retryBtn.classList.add("show");
 
-  if (state === "success") {
-    allRepos = repos;
-    selectedLang = "전체";
+  if (projectStatus === "success") {
+    state.repos = repos;
+    state.selectedLang = "전체";
     renderFilters();
     renderFilteredProjects();
   } else {
-    allRepos = [];
+    state.repos = [];
     filtersBox.replaceChildren();
     cards.replaceChildren();
   }
 };
 
 const loadProjects = async () => {
+  // 로딩 중 중복 요청 방지
+  if (state.projectStatus === "loading") return;
   renderProjects("loading");
 
   try {
