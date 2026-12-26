@@ -10,6 +10,30 @@ Hero·About·Skills·Projects·Contact·Footer 6개 섹션으로 구성되어 �
 
 ---
 
+## 한눈에 보는 동작 구조
+
+### 1) 화면 업데이트 원리 (이벤트 → 상태 → DOM)
+```mermaid
+flowchart LR
+    E["1. 사용자 이벤트 (클릭 · 입력 · 로드)"] --> S["2. 상태 변경 (theme · selectedLang · API상태)"]
+    S --> D["3. DOM 업데이트 (화면 다시 그리기)"]
+```
+
+### 2) GitHub API 상태 처리 & 언어별 필터링 (보너스)
+```mermaid
+flowchart TD
+    A["페이지 로드 / 다시 시도 클릭"] --> B["로딩 중..."]
+    B --> C{"GitHub API 응답"}
+    C -- "성공 (데이터 있음)" --> D["언어 버튼 생성 + 카드 렌더링"]
+    D --> E["언어 버튼 클릭"]
+    E --> F["allRepos.filter()로 해당 언어 카드만 표시"]
+    C -- "성공 (0개)" --> G["표시할 프로젝트가 없습니다"]
+    C -- "실패 (403 등)" --> H["에러 문구 + 다시 시도 버튼"]
+    H --> A
+```
+
+---
+
 ## 핵심 개념 한눈에 알아보기 (과제 목표 Q&A)
 
 **Q1. 시맨틱 태그를 왜 썼고, 어떤 기준으로 설계했나요?**
@@ -28,7 +52,7 @@ Hero·About·Skills·Projects·Contact·Footer 6개 섹션으로 구성되어 �
 - 화면이 멈추지 않게 `async/await`로 GitHub API를 호출하고, `try/catch`와 `res.ok` 검사로 **로딩 중 / 성공 / 빈 데이터 / 에러(403 포함 + 다시 시도 버튼)** 4가지 상태를 구분해 표시합니다 ([`js/main.js`](js/main.js#L126-L155)).
 
 **Q6. 이벤트 → 상태 변경 → DOM 업데이트 흐름(React 기초)은?**
-- 버튼 클릭(이벤트) → 상태 값 변경(`theme`, `selectedLang`, API 상태 등) → 화면 재렌더링(DOM 업데이트) 순서로 동작합니다 ([`js/main.js`](js/main.js#L1-L29), [`L93-L116`](js/main.js#L93-L116)).
+- 위 그림처럼 버튼 클릭(이벤트) → 상태 값 변경(`theme`, `selectedLang`, API 상태 등) → 화면 재렌더링(DOM 업데이트) 순서로 동작합니다 ([`js/main.js`](js/main.js#L1-L29), [`L93-L116`](js/main.js#L93-L116)).
 
 ---
 
