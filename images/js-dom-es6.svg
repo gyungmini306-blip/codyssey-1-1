@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="'Malgun Gothic', 'Segoe UI', sans-serif">
+  <rect width="760" height="220" rx="14" fill="#f8faf9" stroke="#d5e2dc" stroke-width="2"/>
+
+  <!-- Row 1: DOM + Event -->
+  <text x="24" y="34" font-size="14" font-weight="700" fill="#176248">① DOM 선택과 이벤트 연결 (햄버거 메뉴 예시)</text>
+  <rect x="24" y="48" width="205" height="44" rx="8" fill="#ffffff" stroke="#176248" stroke-width="1.5"/>
+  <text x="126" y="75" text-anchor="middle" font-size="13" fill="#222">querySelector(".hamburger")</text>
+
+  <text x="247" y="75" text-anchor="middle" font-size="18" font-weight="700" fill="#176248">→</text>
+
+  <rect x="268" y="48" width="210" height="44" rx="8" fill="#ffffff" stroke="#176248" stroke-width="1.5"/>
+  <text x="373" y="75" text-anchor="middle" font-size="13" fill="#222">addEventListener("click")</text>
+
+  <text x="496" y="75" text-anchor="middle" font-size="18" font-weight="700" fill="#176248">→</text>
+
+  <rect x="516" y="48" width="220" height="44" rx="8" fill="#e6f3ec" stroke="#176248" stroke-width="1.5"/>
+  <text x="626" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="#176248">classList.toggle("active")</text>
+
+  <!-- Row 2: filter + map -->
+  <text x="24" y="132" font-size="14" font-weight="700" fill="#2c6fbb">② 배열 메서드 filter &amp; map (언어별 프로젝트 카드 생성)</text>
+  <rect x="24" y="146" width="180" height="48" rx="8" fill="#ffffff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="114" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">전체 저장소 배열</text>
+  <text x="114" y="185" text-anchor="middle" font-size="11" fill="#555">[JS, Python, HTML...]</text>
+
+  <text x="223" y="176" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
+
+  <rect x="242" y="146" width="215" height="48" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="349" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">.filter() 조건 걸러내기</text>
+  <text x="349" y="185" text-anchor="middle" font-size="11" fill="#444">Python 저장소만 추출</text>
+
+  <text x="476" y="176" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
+
+  <rect x="495" y="146" width="241" height="48" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="615" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">.map(createCard) 변환</text>
+  <text x="615" y="185" text-anchor="middle" font-size="11" fill="#444">&lt;article&gt; 카드 DOM 생성</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="'Malgun Gothic', 'Segoe UI', sans-serif">
+  <rect width="760" height="320" rx="14" fill="#f8faf9" stroke="#d5e2dc" stroke-width="2"/>
+  <text x="24" y="32" font-size="16" font-weight="700" fill="#176248">시맨틱 태그 페이지 구조 (index.html)</text>
+
+  <!-- header / nav -->
+  <rect x="24" y="48" width="712" height="44" rx="8" fill="#e6f3ec" stroke="#176248" stroke-width="1.5"/>
+  <text x="40" y="75" font-size="14" font-weight="700" fill="#176248">&lt;header&gt;</text>
+  <rect x="130" y="56" width="590" height="28" rx="6" fill="#ffffff" stroke="#5ea885" stroke-width="1.2"/>
+  <text x="146" y="75" font-size="13" fill="#222222">&lt;nav&gt;  로고 · 소개 · 기술 · 프로젝트 · 문의 · 다크모드 버튼</text>
+
+  <!-- main -->
+  <rect x="24" y="104" width="712" height="150" rx="8" fill="#ffffff" stroke="#176248" stroke-width="1.5"/>
+  <text x="40" y="126" font-size="14" font-weight="700" fill="#176248">&lt;main&gt;  핵심 본문 영역</text>
+
+  <!-- sections -->
+  <rect x="40" y="138" width="124" height="102" rx="6" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.2"/>
+  <text x="102" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">&lt;section&gt;</text>
+  <text x="102" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#222">Hero</text>
+  <text x="102" y="210" text-anchor="middle" font-size="11" fill="#555">인사말 · CTA</text>
+
+  <rect x="176" y="138" width="124" height="102" rx="6" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.2"/>
+  <text x="238" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">&lt;section&gt;</text>
+  <text x="238" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#222">About / Skills</text>
+  <text x="238" y="210" text-anchor="middle" font-size="11" fill="#555">프로필 · 기술</text>
+
+  <rect x="312" y="138" width="256" height="102" rx="6" fill="#fff8eb" stroke="#d99429" stroke-width="1.5"/>
+  <text x="440" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#a86a08">&lt;section&gt;  Projects (GitHub API)</text>
+  <rect x="326" y="172" width="108" height="54" rx="5" fill="#ffffff" stroke="#d99429" stroke-width="1.2"/>
+  <text x="380" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#a86a08">&lt;article&gt;</text>
+  <text x="380" y="214" text-anchor="middle" font-size="11" fill="#444">저장소 카드 1</text>
+  <rect x="446" y="172" width="108" height="54" rx="5" fill="#ffffff" stroke="#d99429" stroke-width="1.2"/>
+  <text x="500" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#a86a08">&lt;article&gt;</text>
+  <text x="500" y="214" text-anchor="middle" font-size="11" fill="#444">저장소 카드 2</text>
+
+  <rect x="580" y="138" width="140" height="102" rx="6" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.2"/>
+  <text x="650" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">&lt;section&gt;</text>
+  <text x="650" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#222">Contact</text>
+  <text x="650" y="210" text-anchor="middle" font-size="11" fill="#555">문의 폼 (label)</text>
+
+  <!-- footer -->
+  <rect x="24" y="266" width="712" height="36" rx="8" fill="#edf0f2" stroke="#6c7a89" stroke-width="1.5"/>
+  <text x="40" y="289" font-size="13" font-weight="700" fill="#34495e">&lt;footer&gt;  저작권 표시 · GitHub 링크</text>
+</svg>
