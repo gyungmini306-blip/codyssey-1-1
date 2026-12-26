@@ -70,6 +70,20 @@ HTML 안에 `onclick`을 직접 쓰지 않고 `addEventListener`를 쓴 이유�
 | --- | --- |
 | ![빈 화면](screenshots/state-empty.png) | ![에러 화면](screenshots/state-error.png) |
 
+**실제 화면 시연 (크롬 `F12` → `Console` 탭에 복사·붙여넣기)**
+- 로딩 중 화면 보기:
+```js
+renderProjects("loading")
+```
+- 빈 화면(0개) 보기:
+```js
+renderProjects("empty")
+```
+- 에러 + 다시 시도 버튼 보기 *(복구는 화면의 **다시 시도** 버튼 클릭)*:
+```js
+renderProjects("error")
+```
+
 ```mermaid
 flowchart TD
     A["페이지 로드 / 다시 시도 클릭"] --> B["로딩 중..."]
