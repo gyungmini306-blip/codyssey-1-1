@@ -58,6 +58,14 @@ HTML 안에 `onclick`을 직접 쓰지 않고 `addEventListener`를 쓴 이유�
 | 빈 화면 | 저장소 0개 | `"표시할 프로젝트가 없습니다."` |
 | 에러 | 연결 실패 / 403 제한 | `"프로젝트를 불러올 수 없습니다."` + **다시 시도** 버튼 |
 
+| 1. 로딩 중 | 2. 성공 (필터 + 카드) |
+| --- | --- |
+| ![로딩 중 화면](screenshots/state-loading.png) | ![성공 화면](screenshots/state-success.png) |
+
+| 3. 빈 화면 (0개) | 4. 에러 + 다시 시도 버튼 |
+| --- | --- |
+| ![빈 화면](screenshots/state-empty.png) | ![에러 화면](screenshots/state-error.png) |
+
 ```mermaid
 flowchart TD
     A["페이지 로드 / 다시 시도 클릭"] --> B["로딩 중..."]
