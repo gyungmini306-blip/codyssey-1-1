@@ -1,39 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 285" width="760" height="285" font-family="'Malgun Gothic', 'Segoe UI', sans-serif">
-  <rect width="760" height="285" rx="14" fill="#f8faf9" stroke="#d5e2dc" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" font-family="'Malgun Gothic', 'Segoe UI', sans-serif">
+  <rect width="760" height="200" rx="14" fill="#f8faf9" stroke="#d5e2dc" stroke-width="2"/>
 
-  <!-- Row 1: DOM + Event -->
-  <text x="24" y="32" font-size="14" font-weight="700" fill="#176248">① 버튼 찾고 클릭 연결하기 (모바일 햄버거 메뉴 예시)</text>
-  <rect x="24" y="44" width="205" height="42" rx="8" fill="#ffffff" stroke="#176248" stroke-width="1.5"/>
-  <text x="126" y="70" text-anchor="middle" font-size="13" fill="#222">1. ☰ 버튼 찾기</text>
-  <text x="247" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#176248">→</text>
-  <rect x="268" y="44" width="210" height="42" rx="8" fill="#ffffff" stroke="#176248" stroke-width="1.5"/>
-  <text x="373" y="70" text-anchor="middle" font-size="13" fill="#222">2. 클릭 동작 연결</text>
-  <text x="496" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#176248">→</text>
-  <rect x="516" y="44" width="220" height="42" rx="8" fill="#e6f3ec" stroke="#176248" stroke-width="1.5"/>
-  <text x="626" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#176248">3. 메뉴 열기 / 닫기</text>
+  <!-- Row 1: filter (form validation) -->
+  <text x="24" y="34" font-size="14" font-weight="700" fill="#a86a08">① 걸러내기 (filter) — 문의 폼 오류 칸 찾기</text>
+  <rect x="24" y="46" width="205" height="44" rx="8" fill="#ffffff" stroke="#d99429" stroke-width="1.5"/>
+  <text x="126" y="73" text-anchor="middle" font-size="12" fill="#333">입력칸 [이름 · 이메일 · 메시지]</text>
+  <text x="247" y="73" text-anchor="middle" font-size="18" font-weight="700" fill="#d99429">→</text>
+  <rect x="268" y="46" width="210" height="44" rx="8" fill="#fff8eb" stroke="#d99429" stroke-width="1.5"/>
+  <text x="373" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#a86a08">걸러내기 (filter)</text>
+  <text x="496" y="73" text-anchor="middle" font-size="18" font-weight="700" fill="#d99429">→</text>
+  <rect x="516" y="46" width="220" height="44" rx="8" fill="#fff8eb" stroke="#d99429" stroke-width="1.5"/>
+  <text x="626" y="73" text-anchor="middle" font-size="12" fill="#333">빈칸 · 이메일 오류 칸만 추출</text>
 
-  <!-- Row 2: filter (form validation) -->
-  <text x="24" y="120" font-size="14" font-weight="700" fill="#a86a08">② 걸러내기 (filter) — 문의 폼 오류 칸 찾기</text>
-  <rect x="24" y="132" width="205" height="44" rx="8" fill="#ffffff" stroke="#d99429" stroke-width="1.5"/>
-  <text x="126" y="159" text-anchor="middle" font-size="12" fill="#333">입력칸 [이름 · 이메일 · 메시지]</text>
-  <text x="247" y="159" text-anchor="middle" font-size="18" font-weight="700" fill="#d99429">→</text>
-  <rect x="268" y="132" width="210" height="44" rx="8" fill="#fff8eb" stroke="#d99429" stroke-width="1.5"/>
-  <text x="373" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#a86a08">걸러내기 (filter)</text>
-  <text x="496" y="159" text-anchor="middle" font-size="18" font-weight="700" fill="#d99429">→</text>
-  <rect x="516" y="132" width="220" height="44" rx="8" fill="#fff8eb" stroke="#d99429" stroke-width="1.5"/>
-  <text x="626" y="159" text-anchor="middle" font-size="12" fill="#333">빈칸 · 이메일 오류 칸만 추출</text>
-
-  <!-- Row 3: map (projects) -->
-  <text x="24" y="210" font-size="14" font-weight="700" fill="#2c6fbb">③ 변환하기 (map) — 깃허브 저장소 → 프로젝트 카드</text>
-  <rect x="24" y="222" width="205" height="46" rx="8" fill="#ffffff" stroke="#4a90d9" stroke-width="1.5"/>
-  <text x="126" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">깃허브 저장소 목록</text>
-  <text x="126" y="259" text-anchor="middle" font-size="11" fill="#555">[저장소 1, 저장소 2, ...]</text>
-  <text x="247" y="250" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
-  <rect x="268" y="222" width="210" height="46" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
-  <text x="373" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">변환하기 (map)</text>
-  <text x="373" y="259" text-anchor="middle" font-size="11" fill="#444">이름 · 설명 · 언어 꺼내기</text>
-  <text x="496" y="250" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
-  <rect x="516" y="222" width="220" height="46" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
-  <text x="626" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">프로젝트 카드 목록</text>
-  <text x="626" y="259" text-anchor="middle" font-size="11" fill="#444">[카드 1, 카드 2, ...]</text>
+  <!-- Row 2: map (projects) -->
+  <text x="24" y="124" font-size="14" font-weight="700" fill="#2c6fbb">② 변환하기 (map) — 깃허브 저장소 → 프로젝트 카드</text>
+  <rect x="24" y="136" width="205" height="46" rx="8" fill="#ffffff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="126" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">깃허브 저장소 목록</text>
+  <text x="126" y="173" text-anchor="middle" font-size="11" fill="#555">[저장소 1, 저장소 2, ...]</text>
+  <text x="247" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
+  <rect x="268" y="136" width="210" height="46" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="373" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">변환하기 (map)</text>
+  <text x="373" y="173" text-anchor="middle" font-size="11" fill="#444">이름 · 설명 · 언어 꺼내기</text>
+  <text x="496" y="164" text-anchor="middle" font-size="18" font-weight="700" fill="#2c6fbb">→</text>
+  <rect x="516" y="136" width="220" height="46" rx="8" fill="#eef6ff" stroke="#4a90d9" stroke-width="1.5"/>
+  <text x="626" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#1d5fa7">프로젝트 카드 목록</text>
+  <text x="626" y="173" text-anchor="middle" font-size="11" fill="#444">[카드 1, 카드 2, ...]</text>
 </svg>
